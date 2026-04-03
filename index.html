@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SetPDF Pro | Advanced Image to PDF Suite</title>
+    <meta name="description"
+        content="Convert JPG, PNG, JPEG images to professional PDF documents instantly. Free online tool with advanced editing.">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- CDN Libraries -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+</head>
+
+<body data-theme="light">
+
+    <!-- Loading Screen -->
+    <div id="loader" class="loader-screen">
+        <div class="spinner"></div>
+        <p style="font-weight: 600; opacity: 0.7;">Loading SetPDF Pro...</p>
+    </div>
+
+    <div class="app-shell">
+
+        <!-- Navigation -->
+        <nav>
+            <div class="brand-group">
+                <div class="brand">
+                    <i data-lucide="file-image"></i>
+                    <span>SetPDF Pro</span>
+                </div>
+                <h6 class="brand-subtitle">Convert JPG, PNG, JPEG to PDF</h6>
+            </div>
+            <div class="nav-actions">
+                <button id="undo-btn" class="btn-neo" title="Undo (Ctrl+Z)" disabled><i
+                        data-lucide="undo-2"></i></button>
+                <button id="redo-btn" class="btn-neo" title="Redo (Ctrl+Y)" disabled><i
+                        data-lucide="redo-2"></i></button>
+                <button id="theme-btn" class="btn-neo" title="Change Theme"><i data-lucide="moon"></i></button>
+                <button id="contact-btn" class="btn-neo" title="Contact"><i data-lucide="mail"></i></button>
+                <button id="login-btn" class="btn-neo" title="Log In"><i data-lucide="log-in"></i></button>
+            </div>
+        </nav>
+
+        <!-- Upload Zone -->
+        <div id="drop-zone" class="drop-zone neo-inset glass">
+            <i data-lucide="cloud-upload" class="upload-icon" style="width:48px;height:48px;"></i>
+            <h3>Drop your images here</h3>
+            <p>PNG, JPG, JPEG, WEBP — up to 20MB each</p>
+            <button class="btn-primary" style="margin-top: 1rem;"
+                onclick="document.getElementById('file-input').click()">
+                <i data-lucide="folder-open"></i> Browse Files
+            </button>
+            <input type="file" id="file-input" multiple hidden accept="image/png,image/jpeg,image/jpg,image/webp">
+        </div>
+
+        <!-- Main Workspace -->
+        <section class="workspace">
+
+            <!-- Image Preview Grid -->
+            <div class="preview-pane">
+                <div class="grid-header">
+                    <h3 id="page-count">0 Pages</h3>
+                    <button id="clear-all-btn" class="btn-neo" style="color: var(--accent-danger);">
+                        <i data-lucide="trash-2"></i> Clear All
+                    </button>
+                </div>
+                <div id="sortable-grid" class="img-grid">
+                    <!-- Cards injected by JS -->
+                </div>
+            </div>
+
+            <!-- Options Sidebar -->
+            <aside class="options-pane">
+
+                <!-- PDF Settings Card -->
+                <div class="opt-card neo-flat glass">
+                    <div class="opt-title"><i data-lucide="settings-2"></i> PDF Configuration</div>
+
+                    <div class="input-group">
+                        <label>File Name</label>
+                        <input type="text" id="pdf-filename" value="setpdf-export" placeholder="my-document">
+                    </div>
+
+                    <div class="two-col">
+                        <div class="input-group">
+                            <label>Page Size</label>
+                            <select id="page-size">
+                                <option value="a4">A4</option>
+                                <option value="letter">Letter</option>
+                                <option value="auto">Auto-Fit</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label>Orientation</label>
+                            <select id="orientation">
+                                <option value="auto">Auto Detect</option>
+                                <option value="p">Portrait</option>
+                                <option value="l">Landscape</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Margins (mm): <span id="margin-val">10</span></label>
+                        <input type="range" id="margins" min="0" max="50" value="10" class="range-slider">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Image Quality</label>
+                        <select id="compression">
+                            <option value="0.95">Maximum (95%)</option>
+                            <option value="0.8" selected>Balanced (80%)</option>
+                            <option value="0.5">Compressed (50%)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Annotations & Security Card -->
+                <div class="opt-card neo-flat glass">
+                    <div class="opt-title"><i data-lucide="shield"></i> Security & Extras</div>
+
+                    <div class="input-group">
+                        <label>Text Watermark</label>
+                        <input type="text" id="watermark-text" placeholder="e.g. Confidential">
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="add-page-numbers"> Add Page Numbers
+                    </label>
+
+                    <div class="input-group">
+                        <label>Password Protection</label>
+                        <input type="password" id="pdf-password" placeholder="Optional password">
+                    </div>
+
+                    <button id="generate-btn" class="btn-primary" style="width: 100%; margin-top: 1rem;" disabled>
+                        <i data-lucide="file-down"></i> Generate PDF
+                    </button>
+                    <p id="est-size" class="est-label">Estimated Size: —</p>
+                </div>
+            </aside>
+        </section>
+    </div>
+
+    <!-- Contact Popup -->
+    <div id="contact-modal" class="modal">
+        <div class="contact-popup neo-flat glass">
+            <div class="editor-header">
+                <h2>Get in Touch</h2>
+                <button id="close-contact-btn" class="btn-neo"><i data-lucide="x"></i></button>
+            </div>
+            <div style="padding: 1.75rem; display: flex; flex-direction: column; gap: 1rem;">
+                <a href="https://www.instagram.com/official_suhaib119?igsh=MWQycmducjdlenZoNw==" target="_blank"
+                    class="btn-primary" style="width: 100%; text-decoration: none; justify-content: center;">
+                    <i data-lucide="instagram"></i> Instagram
+                </a>
+                <a href="https://www.suhaibsetcodes.in/" target="_blank" class="btn-primary"
+                    style="width: 100%; text-decoration: none; justify-content: center; background: var(--accent-success); box-shadow: 0 4px 20px rgba(16, 185, 129, 0.35);">
+                    <i data-lucide="globe"></i> Portfolio
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Coming Soon Popup -->
+    <div id="login-modal" class="modal">
+        <div class="contact-popup neo-flat glass">
+            <div class="editor-header">
+                <h2>Log In</h2>
+                <button id="close-login-btn" class="btn-neo"><i data-lucide="x"></i></button>
+            </div>
+            <div style="padding: 2rem; text-align: center;">
+                <i data-lucide="rocket"
+                    style="width: 48px; height: 48px; color: var(--primary); margin-bottom: 1rem; display: inline-block;"></i>
+                <h3 style="margin-bottom: 0.5rem;">This Feature is Coming Soon!</h3>
+                <p style="color: var(--text-muted); font-size: 0.88rem;">We're working hard to bring you a seamless
+                    login experience. Stay tuned!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer style="text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: 0.85rem;">
+        Made with ❤️ by <strong>M Suhaib</strong>
+    </footer>
+
+    <!-- Image Editor Modal -->
+    <div id="editor-modal" class="modal">
+        <div class="modal-content neo-flat glass">
+            <div class="editor-header">
+                <h2>Image Editor</h2>
+                <button id="close-editor-btn" class="btn-neo"><i data-lucide="x"></i></button>
+            </div>
+            <div class="editor-body">
+                <div class="canvas-area">
+                    <img id="edit-preview" src="" alt="Editing">
+                </div>
+                <div class="editor-tools">
+                    <div class="opt-title"><i data-lucide="sliders-horizontal"></i> Adjustments</div>
+
+                    <div class="input-group">
+                        <label>Brightness: <span id="brightness-val">100</span>%</label>
+                        <input type="range" id="filter-brightness" min="50" max="200" value="100" class="range-slider">
+                    </div>
+                    <div class="input-group">
+                        <label>Contrast: <span id="contrast-val">100</span>%</label>
+                        <input type="range" id="filter-contrast" min="50" max="200" value="100" class="range-slider">
+                    </div>
+
+                    <div class="two-col" style="margin-top: 10px;">
+                        <button class="btn-neo" id="rotate-left-btn"><i data-lucide="rotate-ccw"></i> Left</button>
+                        <button class="btn-neo" id="rotate-right-btn"><i data-lucide="rotate-cw"></i> Right</button>
+                    </div>
+
+                    <button class="btn-neo" id="grayscale-btn" style="width: 100%; margin-top: 10px;">
+                        <i data-lucide="palette"></i> Toggle Grayscale
+                    </button>
+
+                    <button class="btn-neo" id="bg-filter-btn" style="width: 100%; margin-top: 8px;">
+                        <i data-lucide="sparkles"></i> Background Filter
+                    </button>
+
+                    <div style="margin-top: auto; padding-top: 1.5rem;">
+                        <button class="btn-primary" style="width: 100%;" id="apply-edits-btn">
+                            <i data-lucide="check"></i> Apply Changes
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Overlay -->
+    <div id="progress-overlay" class="progress-overlay">
+        <div class="progress-card neo-flat glass">
+            <h2 style="margin-bottom: 0.5rem;">Generating PDF...</h2>
+            <div class="progress-track neo-inset">
+                <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <p id="progress-text" style="color: var(--text-muted); font-size: 0.85rem;">Initializing...</p>
+        </div>
+    </div>
+
+    <!-- Toasts -->
+    <div id="toast-container"></div>
+
+    <!-- Application Script -->
+    <script src="script.js"></script>
+</body>
+
+</html>
